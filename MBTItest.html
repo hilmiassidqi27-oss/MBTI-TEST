@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Portal: MBTI Assessment & Real-time Excel Sync</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS for Excel Generation -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md shadow-indigo-100 flex items-center justify-center">
+                        <i class="fa-solid fa-chart-pie text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold bg-gradient-to-r bg-clip-text text-transparent from-indigo-600 to-violet-600">HR Analytics</span>
+                        <p class="text-xs text-slate-500 font-medium">MBTI Portal & Cloud Excel Sync</p>
+                    </div>
+                </div>
+                
+                <nav class="flex space-x-1 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="switchTab('panduan')" id="tab-btn-panduan" class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-200 bg-white text-indigo-600 shadow-sm">
+                        <i class="fa-solid fa-book-open mr-1.5"></i>Tahapan & Alur
+                    </button>
+                    <button onclick="switchTab('tes')" id="tab-btn-tes" class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-clipboard-question mr-1.5"></i>Ambil Tes
+                    </button>
+                    <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-900 relative">
+                        <i class="fa-solid fa-table mr-1.5"></i>Dashboard HR (Excel)
+                        <span id="sync-badge" class="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-500 text-[9px] text-white font-bold animate-pulse">✓</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        <!-- Tab 1: PANDUAN DAN TAHAPAN (METHODOLOGY) -->
+        <section id="tab-panduan" class="tab-content block space-y-8 animate-fadeIn">
+            <div class="bg-gradient-to-r from-indigo-900 to-indigo-800 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.1),transparent)] pointer-events-none"></div>
+                <div class="max-w-3xl relative z-10">
+                    <span class="bg-indigo-500 bg-opacity-30 text-indigo-200 text-xs font-semibold px-3 py-1.5 rounded-full tracking-wider uppercase">Metodologi & Solusi HR</span>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold mt-3 tracking-tight">Bagaimana Cara Kerja Skala MBTI & Sinkronisasi Excel?</h1>
+                    <p class="text-indigo-100 mt-3 text-base leading-relaxed">
+                        Kami merancang sistem ini untuk menjawab keresahan HR terkait data kuesioner berskala **1-5** yang sering menghasilkan skor netral atau seimbang (ambivalen). Temukan solusi teknis dan tahapan kalkulasinya di bawah ini.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Steps Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <!-- Step 1 -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg mb-4">1</div>
+                    <h3 class="font-bold text-slate-800 text-base mb-2">Isi Kuisioner (Likert 1-5)</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Karyawan menjawab pertanyaan perilaku. Pilihan 3 (Netral) tetap diizinkan untuk kebebasan berpendapat secara murni.</p>
+                </div>
+                <!-- Step 2 -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-lg mb-4">2</div>
+                    <h3 class="font-bold text-slate-800 text-base mb-2">Pembobotan Dimensi</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Jawaban divalidasi ke dalam 4 dimensi dikotomi (E/I, S/N, T/F, J/P). Skor diubah menjadi persentase skala 0 - 100%.</p>
+                </div>
+                <!-- Step 3 -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-10 h-10 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center font-bold text-lg mb-4">3</div>
+                    <h3 class="font-bold text-slate-800 text-base mb-2">Identifikasi "Seimbang"</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Jika rentang skor dimensi berada di <strong>47% - 53%</strong>, sistem melabelinya sebagai <strong>"Borderline/Seimbang (X)"</strong> untuk akurasi tinggi.</p>
+                </div>
+                <!-- Step 4 -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg mb-4">4</div>
+                    <h3 class="font-bold text-slate-800 text-base mb-2">Sinkronisasi & Unduh Excel</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Data langsung terunggah ke Firestore dan dapat diekspor menjadi file Excel (.xlsx) murni dalam sekali klik.</p>
+                </div>
+            </div>
+
+            <!-- Deep Dive: Penanganan Kasus Seimbang -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
+                <h3 class="text-xl font-bold text-slate-900 mb-4 flex items-center">
+                    <i class="fa-solid fa-scale-unbalanced-flip text-indigo-500 mr-2.5"></i>
+                    Solusi HR: Menangani Hasil "IS[T/F]J" atau "Seimbang"
+                </h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 text-sm">
+                    <div class="space-y-4">
+                        <p class="text-slate-600 leading-relaxed">
+                            Bila menggunakan kuesioner konvensional, skor seimbang sering kali dikesampingkan atau dianggap tidak valid. Namun, di aplikasi ini, kami mengadopsi konsep <strong>Fleksibilitas Situasional (Ambivalensi)</strong>.
+                        </p>
+                        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl">
+                            <h4 class="font-bold text-amber-900 flex items-center text-xs mb-1">
+                                <i class="fa-solid fa-circle-exclamation mr-1.5"></i> CONTOH KASUS SEIMBANG (T/F)
+                            </h4>
+                            <p class="text-xs text-amber-800 leading-relaxed">
+                                Jika seseorang berkarakter <strong>IS[T/F]J</strong>, dia memiliki sifat ISTJ yang logis dan disiplin, namun di saat bersamaan memiliki kepedulian interpersonal yang tinggi milik ISFJ. Mereka adalah aset berharga untuk penengah konflik di tim.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-2xl space-y-3 border border-slate-100">
+                        <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider">Bagaimana Sistem Ini Membantu Anda Membuat Keputusan Strategis?</h4>
+                        <ul class="space-y-2 text-slate-600 text-xs">
+                            <li class="flex items-start"><i class="fa-solid fa-check text-emerald-500 mr-2 mt-0.5"></i> <span><strong>Analisis Sebaran Nyata:</strong> HR dapat langsung melihat nilai persentase detail di Excel untuk mengetahui seberapa jauh kecondongan aslinya.</span></li>
+                            <li class="flex items-start"><i class="fa-solid fa-check text-emerald-500 mr-2 mt-0.5"></i> <span><strong>Penempatan Tim yang Fleksibel:</strong> Anggota dengan skor seimbang (X) sangat cocok ditempatkan sebagai penghubung lintas divisi yang dinamis.</span></li>
+                            <li class="flex items-start"><i class="fa-solid fa-check text-emerald-500 mr-2 mt-0.5"></i> <span><strong>Akurasi Data:</strong> Menghilangkan pemaksaan label tipe kepribadian yang tidak sesuai dengan kondisi psikologis asli karyawan.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Start Button Helper -->
+            <div class="flex justify-center pt-4">
+                <button onclick="switchTab('tes')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-100 hover:shadow-indigo-200 transition-all transform hover:-translate-y-0.5 text-sm">
+                    <i class="fa-solid fa-circle-play mr-2"></i> Mulai Ambil Tes Sekarang
+                </button>
+            </div>
+        </section>
+
+        <!-- Tab 2: AMBIL TES (TEST WIZARD) -->
+        <section id="tab-tes" class="tab-content hidden space-y-6 animate-fadeIn">
+            
+            <!-- User Registration Form (Before Test Starts) -->
+            <div id="form-registrasi" class="max-w-md mx-auto bg-white border border-slate-200 rounded-3xl p-8 shadow-sm">
+                <div class="text-center mb-6">
+                    <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-user-tie text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-900">Identitas Peserta</h2>
+                    <p class="text-xs text-slate-500 mt-1">Isi identitas Anda terlebih dahulu untuk memulai asesmen MBTI.</p>
+                </div>
+                
+                <form id="reg-form" onsubmit="startTest(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" for="user-name">Nama Lengkap</label>
+                        <input required type="text" id="user-name" placeholder="Contoh: Budi Santoso" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" for="user-dept">Divisi / Departemen</label>
+                        <select required id="user-dept" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm bg-white">
+                            <option value="">-- Pilih Departemen --</option>
+                            <option value="Human Resources">Human Resources (HR)</option>
+                            <option value="Information Technology">Information Technology (IT)</option>
+                            <option value="Sales & Marketing">Sales & Marketing</option>
+                            <option value="Finance & Accounting">Finance & Accounting</option>
+                            <option value="Operations">Operations</option>
+                            <option value="Product & Design">Product & Design</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl shadow-md hover:shadow-lg transition-all text-sm mt-2">
+                        Mulai Tes <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Active Test Interface (Hidden by default) -->
+            <div id="mbti-test-panel" class="hidden max-w-3xl mx-auto space-y-6">
+                <!-- Progress Header -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-indigo-50 text-indigo-600 h-9 w-9 rounded-lg flex items-center justify-center font-bold text-sm">
+                            <span id="current-question-badge">1</span>/<span id="total-questions-badge">16</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Identitas Pengisi</span>
+                            <h4 id="display-user-info" class="text-sm font-bold text-slate-800">Budi Santoso (IT)</h4>
+                        </div>
+                    </div>
+                    <!-- Custom Bar Progress -->
+                    <div class="w-full sm:w-48 bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                        <div id="mbti-progress-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 6.25%;"></div>
+                    </div>
+                </div>
+
+                <!-- Question Box Card -->
+                <div class="bg-white border border-slate-200 rounded-3xl p-8 sm:p-12 shadow-sm relative overflow-hidden min-h-[300px] flex flex-col justify-between">
+                    <div class="space-y-6">
+                        <span class="text-xs text-indigo-600 font-semibold uppercase tracking-wider bg-indigo-50 px-3 py-1.5 rounded-full" id="question-category">Dimensi: Energi (E vs I)</span>
+                        <h2 id="question-text" class="text-lg sm:text-2xl font-bold text-slate-900 leading-snug">
+                            "Saya merasa lebih berenergi setelah menghabiskan waktu bersama banyak orang."
+                        </h2>
+                    </div>
+
+                    <!-- Answer Options (Likert 1-5 scale styled beautifully) -->
+                    <div class="mt-8 space-y-4">
+                        <p class="text-xs text-center text-slate-400 font-semibold uppercase tracking-wider mb-2">Pilih tingkat kesesuaian Anda</p>
+                        
+                        <!-- 5 Radio Buttons -->
+                        <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2 sm:gap-4">
+                            <!-- Option 1 -->
+                            <button onclick="selectOption(1)" class="option-btn flex-1 py-3.5 px-4 rounded-xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/30 text-slate-600 hover:text-rose-700 transition-all font-semibold text-xs flex flex-col items-center justify-center text-center gap-1">
+                                <span class="text-base font-bold text-rose-500">1</span>
+                                <span>Sangat Tidak Setuju</span>
+                            </button>
+                            <!-- Option 2 -->
+                            <button onclick="selectOption(2)" class="option-btn flex-1 py-3.5 px-4 rounded-xl border border-slate-200 hover:border-orange-400 hover:bg-orange-50/30 text-slate-600 hover:text-orange-700 transition-all font-semibold text-xs flex flex-col items-center justify-center text-center gap-1">
+                                <span class="text-base font-bold text-orange-500">2</span>
+                                <span>Tidak Setuju</span>
+                            </button>
+                            <!-- Option 3 (Netral) -->
+                            <button onclick="selectOption(3)" class="option-btn flex-1 py-3.5 px-4 rounded-xl border border-slate-200 hover:border-slate-400 hover:bg-slate-50 text-slate-600 hover:text-slate-800 transition-all font-semibold text-xs flex flex-col items-center justify-center text-center gap-1">
+                                <span class="text-base font-bold text-slate-500">3</span>
+                                <span>Netral / Ragu-ragu</span>
+                            </button>
+                            <!-- Option 4 -->
+                            <button onclick="selectOption(4)" class="option-btn flex-1 py-3.5 px-4 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 text-slate-600 hover:text-emerald-700 transition-all font-semibold text-xs flex flex-col items-center justify-center text-center gap-1">
+                                <span class="text-base font-bold text-emerald-500">4</span>
+                                <span>Setuju</span>
+                            </button>
+                            <!-- Option 5 -->
+                            <button onclick="selectOption(5)" class="option-btn flex-1 py-3.5 px-4 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 text-slate-600 hover:text-indigo-700 transition-all font-semibold text-xs flex flex-col items-center justify-center text-center gap-1">
+                                <span class="text-base font-bold text-indigo-600">5</span>
+                                <span>Sangat Setuju</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Navigation actions inside test -->
+                    <div class="flex justify-between items-center mt-8 pt-6 border-t border-slate-100">
+                        <button id="btn-prev-question" onclick="prevQuestion()" disabled class="text-slate-400 hover:text-slate-600 font-semibold text-xs flex items-center transition-all disabled:opacity-30 disabled:pointer-events-none">
+                            <i class="fa-solid fa-chevron-left mr-1.5"></i> Sebelumnya
+                        </button>
+                        <span class="text-xs text-slate-400 font-medium">Klik salah satu pilihan di atas untuk melanjutkan otomatis</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Completed / Results Display -->
+            <div id="mbti-result-panel" class="hidden max-w-4xl mx-auto space-y-8">
+                <div class="bg-white border border-slate-200 rounded-3xl p-8 sm:p-12 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-8">
+                        <div class="bg-indigo-50 text-indigo-600 px-4 py-2 rounded-2xl font-bold text-xs uppercase tracking-wider flex items-center">
+                            <i class="fa-solid fa-cloud-arrow-up mr-1.5 animate-bounce"></i> Tersinkronisasi ke HR
+                        </div>
+                    </div>
+
+                    <!-- Main Result Head -->
+                    <div class="max-w-2xl">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest">Hasil Kepribadian Anda</span>
+                        <div class="flex items-baseline space-x-4 mt-2">
+                            <h1 id="result-mbti-code" class="text-5xl sm:text-7xl font-black text-indigo-600 tracking-tight">ISTJ</h1>
+                            <span id="result-mbti-label" class="text-lg sm:text-2xl font-bold text-slate-700">"The Inspector" / Penanggung Jawab</span>
+                        </div>
+                        <p id="result-user-summary" class="text-slate-500 mt-4 text-sm sm:text-base leading-relaxed">
+                            Berdasarkan respons Anda, profil Anda menunjukkan kecenderungan yang kuat dalam keteraturan dan struktur kerja.
+                        </p>
+                    </div>
+
+                    <!-- 4 Scales Detailed Visualization -->
+                    <div class="mt-12 space-y-6">
+                        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-2">Analisis 4 Dimensi MBTI & Persentase Sifat</h3>
+                        
+                        <!-- Dimension 1: E vs I -->
+                        <div class="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <div class="flex justify-between text-xs font-bold text-slate-700">
+                                <span>Extraversion (E)</span>
+                                <span id="label-scale-ei" class="text-indigo-600">60% vs 40%</span>
+                                <span>Introversion (I)</span>
+                            </div>
+                            <div class="relative h-4 bg-slate-200 rounded-full overflow-hidden flex">
+                                <div id="bar-scale-e" class="bg-indigo-500 h-full transition-all duration-500" style="width: 60%"></div>
+                                <div id="bar-scale-i" class="bg-slate-300 h-full transition-all duration-500" style="width: 40%"></div>
+                                <!-- Center Balance Marker -->
+                                <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-white opacity-60"></div>
+                            </div>
+                        </div>
+
+                        <!-- Dimension 2: S vs N -->
+                        <div class="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <div class="flex justify-between text-xs font-bold text-slate-700">
+                                <span>Sensing (S)</span>
+                                <span id="label-scale-sn" class="text-indigo-600">75% vs 25%</span>
+                                <span>Intuition (N)</span>
+                            </div>
+                            <div class="relative h-4 bg-slate-200 rounded-full overflow-hidden flex">
+                                <div id="bar-scale-s" class="bg-indigo-500 h-full transition-all duration-500" style="width: 75%"></div>
+                                <div id="bar-scale-n" class="bg-slate-300 h-full transition-all duration-500" style="width: 25%"></div>
+                                <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-white opacity-60"></div>
+                            </div>
+                        </div>
+
+                        <!-- Dimension 3: T vs F -->
+                        <div id="box-scale-tf" class="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <div class="flex justify-between text-xs font-bold text-slate-700">
+                                <span>Thinking (T)</span>
+                                <span id="label-scale-tf" class="text-indigo-600">50% vs 50%</span>
+                                <span>Feeling (F)</span>
+                            </div>
+                            <div class="relative h-4 bg-slate-200 rounded-full overflow-hidden flex">
+                                <div id="bar-scale-t" class="bg-indigo-500 h-full transition-all duration-500" style="width: 50%"></div>
+                                <div id="bar-scale-f" class="bg-slate-300 h-full transition-all duration-500" style="width: 50%"></div>
+                                <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-white opacity-60"></div>
+                            </div>
+                            <!-- Balanced Notification (will be shown programmatically if balanced) -->
+                            <div id="balanced-tf-alert" class="hidden flex items-center space-x-2 text-xs bg-amber-50 text-amber-800 p-2 rounded-lg border border-amber-200 mt-2">
+                                <i class="fa-solid fa-circle-exclamation text-amber-500"></i>
+                                <span><strong>Hasil Seimbang Terdeteksi!</strong> Anda adalah pengambil keputusan yang situasional, mampu menyeimbangkan rasionalitas logis (T) dengan empati kemanusiaan (F).</span>
+                            </div>
+                        </div>
+
+                        <!-- Dimension 4: J vs P -->
+                        <div class="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <div class="flex justify-between text-xs font-bold text-slate-700">
+                                <span>Judging (J)</span>
+                                <span id="label-scale-jp" class="text-indigo-600">80% vs 20%</span>
+                                <span>Perceiving (P)</span>
+                            </div>
+                            <div class="relative h-4 bg-slate-200 rounded-full overflow-hidden flex">
+                                <div id="bar-scale-j" class="bg-indigo-500 h-full transition-all duration-500" style="width: 80%"></div>
+                                <div id="bar-scale-p" class="bg-slate-300 h-full transition-all duration-500" style="width: 20%"></div>
+                                <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-white opacity-60"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comprehensive Trait Description -->
+                    <div class="mt-10 p-6 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+                        <h4 class="font-bold text-slate-800 text-sm">Deskripsi Kepribadian Komprehensif:</h4>
+                        <p id="result-detailed-text" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            <!-- Dynamic long text in Indonesian -->
+                        </p>
+                    </div>
+
+                    <!-- Reset Button -->
+                    <div class="mt-8 flex justify-end space-x-4">
+                        <button onclick="switchTab('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-6 py-2.5 rounded-xl transition-all text-xs flex items-center">
+                            <i class="fa-solid fa-table mr-1.5"></i> Lihat Dashboard Tim
+                        </button>
+                        <button onclick="resetTest()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl transition-all text-xs flex items-center">
+                            <i class="fa-solid fa-rotate-right mr-1.5"></i> Ambil Tes Ulang
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: DASHBOARD HR (EXCEL VIEW & EXPORT) -->
+        <section id="tab-dashboard" class="tab-content hidden space-y-6 animate-fadeIn">
+            <!-- Dashboard Controls & Realtime Summary -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Stat Card 1 -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex items-center space-x-4">
+                    <div class="bg-indigo-50 text-indigo-600 h-12 w-12 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Total Responden</span>
+                        <h2 id="summary-total-respondents" class="text-2xl font-bold text-slate-800">0</h2>
+                    </div>
+                </div>
+                <!-- Stat Card 2 -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex items-center space-x-4">
+                    <div class="bg-amber-50 text-amber-600 h-12 w-12 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-scale-unbalanced"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Hasil Seimbang (X)</span>
+                        <h2 id="summary-balanced-types" class="text-2xl font-bold text-slate-800">0</h2>
+                    </div>
+                </div>
+                <!-- Stat Card 3 -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex items-center space-x-4">
+                    <div class="bg-emerald-50 text-emerald-600 h-12 w-12 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Status Database</span>
+                        <h2 class="text-sm font-bold text-emerald-600 flex items-center gap-1.5 mt-1">
+                            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span> Real-time Terhubung
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Master Data Table Container -->
+            <div class="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+                <div class="p-6 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Hasil Asesmen MBTI Karyawan</h3>
+                        <p class="text-xs text-slate-500">Tabel sinkronisasi waktu nyata yang tersambung langsung dengan ekspor format Excel.</p>
+                    </div>
+                    
+                    <!-- Action buttons -->
+                    <div class="flex items-center space-x-3">
+                        <button onclick="generateMockData()" class="bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold px-4 py-2.5 rounded-xl transition-all text-xs border border-slate-200 flex items-center">
+                            <i class="fa-solid fa-database mr-1.5"></i> Generator Data Simulasi
+                        </button>
+                        <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all text-xs flex items-center">
+                            <i class="fa-solid fa-file-excel mr-1.5 text-lg"></i> Unduh Laporan Excel (.xlsx)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsive Table Grid -->
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Nama Karyawan</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Divisi</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Tipe MBTI</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">E vs I</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">S vs N</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">T vs F</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">J vs P</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Tanggal Tes</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mbti-table-body" class="bg-white divide-y divide-slate-200 text-slate-600">
+                            <!-- Dynamic Table Rows -->
+                            <tr>
+                                <td colspan="9" class="px-6 py-12 text-center text-slate-400">
+                                    <div class="flex flex-col items-center justify-center space-y-2">
+                                        <i class="fa-solid fa-spinner animate-spin text-2xl text-indigo-500"></i>
+                                        <span>Menghubungkan ke Cloud Firestore...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Global Toast Toast (Custom Dialog alert helper) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold py-3 px-5 rounded-xl shadow-xl flex items-center space-x-2 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <span id="toast-icon"><i class="fa-solid fa-circle-check text-emerald-400"></i></span>
+        <span id="toast-message">Notifikasi Berhasil!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+            <span>© 2026 HR Portal. Dilengkapi Analisis MBTI Adaptif Skala 1-5.</span>
+            <div class="flex space-x-4">
+                <span class="hover:text-slate-600 cursor-pointer">SOP HR</span>
+                <span class="hover:text-slate-600 cursor-pointer">Kebijakan Privasi</span>
+                <span class="hover:text-slate-600 cursor-pointer">Bantuan</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Firebase Modules Core -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, query, onSnapshot, addDoc, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Configuration Setup
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mbti-hr-portal-2026';
+        const defaultFirebaseConfig = {
+            apiKey: "",
+            authDomain: "mbti-hr-portal-2026.firebaseapp.com",
+            projectId: "mbti-hr-portal-2026",
+            storageBucket: "mbti-hr-portal-2026.appspot.com",
+            messagingSenderId: "1234567890",
+            appId: "1:1234567890:web:abcdef123456"
+        };
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : defaultFirebaseConfig;
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // State variables
+        let currentUser = null;
+        let databaseSubmissions = [];
+
+        // Authenticate User Prior to Database Query (Strict Rule 3)
+        async function authenticateUser() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const credential = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = credential.user;
+                } else {
+                    const credential = await signInAnonymously(auth);
+                    currentUser = credential.user;
+                }
+                console.log("Firebase Auth Authenticated:", currentUser.uid);
+                initRealtimeSync();
+            } catch (error) {
+                console.error("Firebase Authentication Error:", error);
+                showToast("Gagal menyambung ke cloud server. Menggunakan mode luring.", "fa-solid fa-triangle-exclamation text-rose-500");
+            }
+        }
+
+        // Real-time Firestore Listeners (Strict Rule 1 Paths & Rule 2 Simple Queries)
+        function initRealtimeSync() {
+            const submissionsRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+            
+            // Simple query with fallback error handler
+            onSnapshot(submissionsRef, (snapshot) => {
+                databaseSubmissions = [];
+                snapshot.forEach((doc) => {
+                    databaseSubmissions.push({ id: doc.id, ...doc.data() });
+                });
+                
+                // Sort by date in memory (Strict Rule 2)
+                databaseSubmissions.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                
+                // Update table visual grid
+                renderDashboardTable();
+            }, (error) => {
+                console.error("Firestore sync error:", error);
+                showToast("Gagal mengambil update data terbaru dari cloud.", "fa-solid fa-triangle-exclamation text-rose-500");
+            });
+        }
+
+        // Expose global methods for saving and delete operations
+        window.saveSubmissionToCloud = async function(data) {
+            if (!currentUser) {
+                console.warn("No authenticated user, local saving only.");
+                return;
+            }
+            try {
+                const submissionsRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+                await addDoc(submissionsRef, {
+                    ...data,
+                    userId: currentUser.uid,
+                    timestamp: new Date().toISOString()
+                });
+                showToast("Hasil tes Anda tersinkronisasi ke Cloud HR!", "fa-solid fa-cloud-arrow-up text-emerald-400");
+            } catch (error) {
+                console.error("Save submission error:", error);
+                showToast("Gagal mengirim hasil ke cloud server.", "fa-solid fa-circle-exclamation text-rose-500");
+            }
+        };
+
+        window.deleteSubmissionFromCloud = async function(docId) {
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', docId);
+                await deleteDoc(docRef);
+                showToast("Satu baris data kuesioner berhasil dihapus.", "fa-solid fa-trash text-amber-500");
+            } catch (error) {
+                console.error("Delete database item failed:", error);
+                showToast("Gagal menghapus baris dari cloud.", "fa-solid fa-circle-exclamation text-rose-500");
+            }
+        };
+
+        // Expose database array to non-module JS
+        window.getCloudSubmissions = () => databaseSubmissions;
+
+        // Kickoff Auth Process
+        authenticateUser();
+    </script>
+
+    <script>
+        // Tab switching controller
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('block'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).classList.add('block');
+            
+            // Highlight Tab Buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'hover:text-slate-900');
+            });
+            document.getElementById('tab-btn-' + tabId).classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+            document.getElementById('tab-btn-' + tabId).classList.remove('text-slate-600', 'hover:text-slate-900');
+        }
+
+        // Standard MBTI Questionnaire Questions (4 for each of the 4 dimensions)
+        // Scores mapped logic:
+        // Option scale is 1 to 5. 3 is perfectly neutral.
+        const mbtiQuestions = [
+            // Dimension 1: Energy (E vs I)
+            { id: 1, dimension: 'EI', sign: 1, cat: 'Energi', text: "Saya merasa lebih berenergi setelah menghabiskan waktu bersama banyak orang dibanding saat sendirian." },
+            { id: 2, dimension: 'EI', sign: -1, cat: 'Energi', text: "Saya lebih menyukai rapat tim berskala kecil atau berdiskusi personal satu lawan satu dibanding rapat pleno besar." },
+            { id: 3, dimension: 'EI', sign: -1, cat: 'Energi', text: "Menghadiri acara sosial besar/networking membuat saya merasa kelelahan secara mental sesudahnya." },
+            { id: 4, dimension: 'EI', sign: 1, cat: 'Energi', text: "Saya senang memulai percakapan terlebih dahulu saat berkenalan dengan rekan kerja dari departemen lain." },
+            
+            // Dimension 2: Information (S vs N)
+            { id: 5, dimension: 'SN', sign: 1, cat: 'Informasi', text: "Saya lebih fokus pada detail nyata yang ada saat ini daripada merancang ide visioner masa depan." },
+            { id: 6, dimension: 'SN', sign: -1, cat: 'Informasi', text: "Saya sering memikirkan teori imajinatif atau kemungkinan jangka panjang yang abstrak." },
+            { id: 7, dimension: 'SN', sign: 1, cat: 'Informasi', text: "Saya lebih menyukai panduan SOP kerja yang jelas dan praktis dibanding konsep-konsep umum tanpa kepastian detail." },
+            { id: 8, dimension: 'SN', sign: -1, cat: 'Informasi', text: "Saya menikmati memecahkan masalah dengan cara-cara kreatif yang baru, bahkan jika belum teruji." },
+            
+            // Dimension 3: Decision Making (T vs F)
+            { id: 9, dimension: 'TF', sign: 1, cat: 'Keputusan', text: "Dalam mengambil keputusan kerja, saya selalu mengutamakan kebenaran logika objektif daripada perasaan orang." },
+            { id: 10, dimension: 'TF', sign: -1, cat: 'Keputusan', text: "Menjaga keharmonisan suasana di tim lebih penting bagi saya daripada sekadar berargumen membuktikan siapa yang benar." },
+            { id: 11, dimension: 'TF', sign: 1, cat: 'Keputusan', text: "Saya dinilai sebagai orang yang rasional, kritis, dan realistis di tempat kerja." },
+            { id: 12, dimension: 'TF', sign: -1, cat: 'Keputusan', text: "Saya cenderung mudah bersimpati dan tergerak membantu apabila ada rekan tim yang bercerita tentang kesulitan hidupnya." },
+            
+            // Dimension 4: Lifestyle (J vs P)
+            { id: 13, dimension: 'JP', sign: 1, cat: 'Gaya Hidup', text: "Saya merasa jauh lebih tenang dan bersemangat jika pekerjaan saya direncanakan dan ditargetkan dengan rapi." },
+            { id: 14, dimension: 'JP', sign: -1, cat: 'Gaya Hidup', text: "Saya bekerja lebih produktif di bawah kepungan deadline mendadak dibanding mengikuti jadwal kaku." },
+            { id: 15, dimension: 'JP', sign: 1, cat: 'Gaya Hidup', text: "Saya selalu menyusun agenda kerja atau checklist harian (to-do list) untuk meningkatkan produktivitas." },
+            { id: 16, dimension: 'JP', sign: -1, cat: 'Gaya Hidup', text: "Saya merasa terkekang jika harus mengikuti rutinitas harian yang monoton tanpa kebebasan improvisasi." }
+        ];
+
+        // Global State variables for the running test
+        let activeUserData = { name: '', department: '' };
+        let activeAnswers = {}; // map of { questionId: selectedValue (1-5) }
+        let currentQuestionIndex = 0;
+
+        // Custom Notification Utility (Replacing forbidden alert())
+        function showToast(message, iconClass = "fa-solid fa-circle-check text-emerald-400") {
+            const toast = document.getElementById('toast');
+            const iconContainer = document.getElementById('toast-icon');
+            const messageContainer = document.getElementById('toast-message');
+            
+            iconContainer.innerHTML = `<i class="${iconClass}"></i>`;
+            messageContainer.textContent = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // Start Test Controller
+        function startTest(e) {
+            e.preventDefault();
+            const name = document.getElementById('user-name').value.trim();
+            const dept = document.getElementById('user-dept').value;
+            
+            if (!name || !dept) {
+                showToast("Silakan isi nama dan departemen Anda terlebih dahulu.", "fa-solid fa-circle-exclamation text-rose-500");
+                return;
+            }
+            
+            activeUserData = { name, department: dept };
+            activeAnswers = {};
+            currentQuestionIndex = 0;
+            
+            // Set User Info Banner in test UI
+            document.getElementById('display-user-info').textContent = `${name} (${dept})`;
+            
+            // Transition from form registration to the interactive panel wizard
+            document.getElementById('form-registrasi').classList.add('hidden');
+            document.getElementById('mbti-test-panel').classList.remove('hidden');
+            
+            renderQuestion();
+        }
+
+        // Render Current Question Item
+        function renderQuestion() {
+            const question = mbtiQuestions[currentQuestionIndex];
+            
+            // Update question text and progress badges
+            document.getElementById('current-question-badge').textContent = currentQuestionIndex + 1;
+            document.getElementById('total-questions-badge').textContent = mbtiQuestions.length;
+            document.getElementById('question-category').textContent = `Dimensi: ${question.cat} (${getCategoryCode(question.dimension)})`;
+            document.getElementById('question-text').textContent = `"${question.text}"`;
+            
+            // Update progress bar
+            const percent = ((currentQuestionIndex + 1) / mbtiQuestions.length) * 100;
+            document.getElementById('mbti-progress-bar').style.width = percent + '%';
+            
+            // Navigation controls
+            const btnPrev = document.getElementById('btn-prev-question');
+            if (currentQuestionIndex === 0) {
+                btnPrev.setAttribute('disabled', 'true');
+            } else {
+                btnPrev.removeAttribute('disabled');
+            }
+
+            // Highlight previous answer if it exists
+            const optionBtns = document.querySelectorAll('.option-btn');
+            optionBtns.forEach(btn => btn.classList.remove('ring-4', 'ring-indigo-500', 'bg-slate-50', 'border-indigo-400'));
+            
+            const prevAns = activeAnswers[question.id];
+            if (prevAns) {
+                optionBtns[prevAns - 1].classList.add('ring-4', 'ring-indigo-500', 'bg-slate-50', 'border-indigo-400');
+            }
+        }
+
+        // Category Code helper
+        function getCategoryCode(dim) {
+            if (dim === 'EI') return 'E vs I';
+            if (dim === 'SN') return 'S vs N';
+            if (dim === 'TF') return 'T vs F';
+            if (dim === 'JP') return 'J vs P';
+            return '';
+        }
+
+        // Previous Question Trigger
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        // Option Selection Handler
+        function selectOption(val) {
+            const question = mbtiQuestions[currentQuestionIndex];
+            activeAnswers[question.id] = val;
+            
+            // Animate transition highlight quickly
+            const optionBtns = document.querySelectorAll('.option-btn');
+            optionBtns.forEach(btn => btn.classList.remove('ring-4', 'ring-indigo-500', 'bg-slate-50', 'border-indigo-400'));
+            optionBtns[val - 1].classList.add('ring-4', 'ring-indigo-500', 'bg-slate-50', 'border-indigo-400');
+            
+            // Proceed to next question automatically
+            setTimeout(() => {
+                if (currentQuestionIndex < mbtiQuestions.length - 1) {
+                    currentQuestionIndex++;
+                    renderQuestion();
+                } else {
+                    // Quiz is complete!
+                    processAndSubmitResults();
+                }
+            }, 250);
+        }
+
+        // Reset Test Wizard
+        function resetTest() {
+            document.getElementById('reg-form').reset();
+            document.getElementById('mbti-result-panel').classList.add('hidden');
+            document.getElementById('mbti-test-panel').classList.add('hidden');
+            document.getElementById('form-registrasi').classList.remove('hidden');
+        }
+
+        // Process & Calculate final scores with smart handling for seimbang (X) cases
+        function processAndSubmitResults() {
+            // Aggregate score per dimension (each has 4 questions, scale 1-5)
+            // Minimum total possible = 4, Maximum = 20. Netral (3 on all) = 12.
+            const dimensionTotals = { EI: 0, SN: 0, TF: 0, JP: 0 };
+            
+            mbtiQuestions.forEach(q => {
+                const answer = activeAnswers[q.id] || 3; // Default to neutral if missing
+                let rawScore = answer;
+                
+                // If sign is positive (1), 5 is high positive trait.
+                // If sign is negative (-1), reverse the answer so 5 is high negative trait.
+                if (q.sign === -1) {
+                    rawScore = 6 - answer;
+                }
+                
+                dimensionTotals[q.dimension] += rawScore;
+            });
+
+            // Convert to percentage (Scale 0% - 100% on the Left dominant side)
+            // 0% is pure right, 100% is pure left
+            // Percentage calculated: (total_score - min_possible) / (max_possible - min_possible) * 100
+            const percentage = {
+                EI: ((dimensionTotals.EI - 4) / 16) * 100, // E vs I. High is E.
+                SN: ((dimensionTotals.SN - 4) / 16) * 100, // S vs N. High is S.
+                TF: ((dimensionTotals.TF - 4) / 16) * 100, // T vs F. High is T.
+                JP: ((dimensionTotals.JP - 4) / 16) * 100  // J vs P. High is J.
+            };
+
+            // Define the 4 letters with seimbang (X) detection
+            // Balance zone is defined as 47% to 53% inclusive.
+            const balanceThresholdMin = 47;
+            const balanceThresholdMax = 53;
+
+            let finalEI = "X";
+            if (percentage.EI > balanceThresholdMax) finalEI = "E";
+            else if (percentage.EI < balanceThresholdMin) finalEI = "I";
+
+            let finalSN = "X";
+            if (percentage.SN > balanceThresholdMax) finalSN = "S";
+            else if (percentage.SN < balanceThresholdMin) finalSN = "N";
+
+            let finalTF = "X";
+            if (percentage.TF > balanceThresholdMax) finalTF = "T";
+            else if (percentage.TF < balanceThresholdMin) finalTF = "F";
+
+            let finalJP = "X";
+            if (percentage.JP > balanceThresholdMax) finalJP = "J";
+            else if (percentage.JP < balanceThresholdMin) finalJP = "P";
+
+            const finalMBTICode = `${finalEI}${finalSN}${finalTF}${finalJP}`;
+
+            // Create submission package
+            const submissionData = {
+                name: activeUserData.name,
+                department: activeUserData.department,
+                mbtiCode: finalMBTICode,
+                scores: {
+                    ei_percent: Math.round(percentage.EI),
+                    sn_percent: Math.round(percentage.SN),
+                    tf_percent: Math.round(percentage.TF),
+                    jp_percent: Math.round(percentage.JP)
+                },
+                dateString: new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })
+            };
+
+            // Post to Cloud Firestore
+            if (window.saveSubmissionToCloud) {
+                window.saveSubmissionToCloud(submissionData);
+            }
+
+            // Display Results Screen
+            renderIndividualResults(submissionData);
+        }
+
+        // Render Individual Results Screen and generate complex profiles
+        function renderIndividualResults(data) {
+            document.getElementById('mbti-test-panel').classList.add('hidden');
+            document.getElementById('mbti-result-panel').classList.remove('hidden');
+
+            const code = data.mbtiCode;
+            document.getElementById('result-mbti-code').textContent = code;
+
+            // Render Progress bars (Right and Left distributions)
+            const ei = data.scores.ei_percent;
+            document.getElementById('label-scale-ei').textContent = `${ei}% vs ${100 - ei}%`;
+            document.getElementById('bar-scale-e').style.width = `${ei}%`;
+            document.getElementById('bar-scale-i').style.width = `${100 - ei}%`;
+
+            const sn = data.scores.sn_percent;
+            document.getElementById('label-scale-sn').textContent = `${sn}% vs ${100 - sn}%`;
+            document.getElementById('bar-scale-s').style.width = `${sn}%`;
+            document.getElementById('bar-scale-n').style.width = `${100 - sn}%`;
+
+            const tf = data.scores.tf_percent;
+            document.getElementById('label-scale-tf').textContent = `${tf}% vs ${100 - tf}%`;
+            document.getElementById('bar-scale-t').style.width = `${tf}%`;
+            document.getElementById('bar-scale-f').style.width = `${100 - tf}%`;
+
+            const jp = data.scores.jp_percent;
+            document.getElementById('label-scale-jp').textContent = `${jp}% vs ${100 - jp}%`;
+            document.getElementById('bar-scale-j').style.width = `${jp}%`;
+            document.getElementById('bar-scale-p').style.width = `${100 - jp}%`;
+
+            // Display specific notification alert for balanced/seimbang traits
+            const tfAlert = document.getElementById('balanced-tf-alert');
+            const tfBox = document.getElementById('box-scale-tf');
+            if (code.includes('X')) {
+                tfAlert.classList.remove('hidden');
+                tfBox.classList.add('border-amber-200', 'bg-amber-50/20');
+            } else {
+                tfAlert.classList.add('hidden');
+                tfBox.classList.remove('border-amber-200', 'bg-amber-50/20');
+            }
+
+            // Set Profile Title and dynamic description texts
+            const labelText = getMbtiLabel(code);
+            document.getElementById('result-mbti-label').textContent = labelText;
+
+            const summaryText = `Hai ${data.name}, berdasarkan kuisioner Anda, tipe kepribadian Anda adalah ${code}. ${getMbtiSummary(code)}`;
+            document.getElementById('result-user-summary').textContent = summaryText;
+
+            const detailedDescription = buildComprehensiveProfile(code, data.scores);
+            document.getElementById('result-detailed-text').innerHTML = detailedDescription;
+        }
+
+        // Helper Map to return short professional names of MBTI types
+        function getMbtiLabel(code) {
+            const types = {
+                "ISTJ": "The Inspector (Pengawas)", "ISFJ": "The Protector (Pelindung)", "INFJ": "The Counselor (Penasihat)", "INTJ": "The Mastermind (Perencana)",
+                "ISTP": "The Craftsman (Pengrajin)", "ISFP": "The Composer (Penyusun)", "INFP": "The Healer (Penyembuh)", "INTP": "The Architect (Arsitek)",
+                "ESTP": "The Dynamo (Pendorong)", "ESFP": "The Performer (Pemain)", "ENFP": "The Champion (Juara)", "ENTP": "The Visionary (Visioner)",
+                "ESTJ": "The Supervisor (Penyelia)", "ESFJ": "The Provider (Penyedia)", "ENFJ": "The Giver (Pemberi)", "ENTJ": "The Commander (Panglima)"
+            };
+
+            // Custom handler for seimbang / X / Ambivalent profiles
+            if (code.includes('X')) {
+                let parts = [];
+                if (code[0] === 'X') parts.push("Ambivert");
+                if (code[1] === 'X') parts.push("Sensing-Intuitive Adaptif");
+                if (code[2] === 'X') parts.push("Logical Empathetic (Seimbang T/F)");
+                if (code[3] === 'X') parts.push("Situational Organizer (Seimbang J/P)");
+                return `The Versatile Strategist (${parts.join(', ')})`;
+            }
+
+            return types[code] || "The Dynamic Professional";
+        }
+
+        // Helper for quick MBTI descriptions
+        function getMbtiSummary(code) {
+            if (code.includes('X')) {
+                return "Anda menunjukkan fleksibilitas kepribadian yang sangat baik. Di salah satu atau beberapa aspek psikologis, Anda tidak membatasi diri pada satu sisi ekstrem saja, melainkan mampu merespons secara adaptif sesuai kebutuhan situasi kerja nyata.";
+            }
+            const summaries = {
+                "ISTJ": "Anda adalah pekerja keras yang sistematis, sangat mengagumi kejujuran, integritas, dan mematuhi struktur organisasi.",
+                "ISFJ": "Anda adalah pendukung setia yang berdedikasi tinggi, penuh kehangatan, serta menjaga harmoni dan tradisi dalam tim.",
+                "INFJ": "Anda adalah pemikir visioner yang idealis dan berempati tinggi, memiliki motivasi kuat untuk membantu orang lain berkembang.",
+                "INTJ": "Pragmatis, analitis, dan sangat independen. Anda senang mendesain solusi kompleks untuk tantangan masa depan organisasi.",
+                "ISTP": "Sangat menyukai pemecahan masalah praktis secara langsung, tenang di bawah tekanan, dan fleksibel menghadapi perubahan mendadak.",
+                "ISFP": "Sangat peduli, berjiwa seni praktis, ramah, serta menikmati bekerja di lingkungan yang tenang tanpa konflik kaku.",
+                "INFP": "Sangat idealis, setia pada nilai pribadi, dan memiliki empati mendalam untuk mendukung iklim kolaborasi yang positif.",
+                "INTP": "Seorang pemecah masalah analitik yang sangat berorientasi pada ide teoritis, skema logis, dan inovasi murni.",
+                "ESTP": "Energetik, berorientasi tindakan nyata, adaptif, serta senang melihat hasil konkret dari keputusan bisnis sesegera mungkin.",
+                "ESFP": "Komunikator alami yang bersemangat, fleksibel, serta membawa kebahagiaan dan energi segar ke dalam tim.",
+                "ENFP": "Penuh ide inovatif, hangat, dinamis, serta mahir memotivasi orang lain untuk mewujudkan proyek-proyek kreatif.",
+                "ENTP": "Sangat menyukai debat intelektual konstruktif, cerdas membaca peluang strategis baru, dan penuh ide radikal yang inovatif.",
+                "ESTJ": "Pemimpin taktis yang handal dalam mengorganisasi sumber daya manusia, proyek, dan menyukai keteraturan standar operasional.",
+                "ESFJ": "Sangat kooperatif, berorientasi pada melayani orang lain, dan pandai menghadirkan sinergi kerja yang bersahabat.",
+                "ENFJ": "Pemimpin inspiratif yang berfokus pada pengembangan talenta manusia, karismatik, dan peka terhadap kebutuhan kelompok.",
+                "ENTJ": "Visioner yang tegas dan mahir memimpin rencana jangka panjang, menetapkan sasaran bisnis, serta menantang tim untuk melampauinya."
+            };
+            return summaries[code] || "Anda adalah aset berharga dalam tim dengan karakteristik kerja yang unik dan kontribusi berkelanjutan.";
+        }
+
+        // Build comprehensive Indonesian descriptions for any MBTI combination, including X cases
+        function buildComprehensiveProfile(code, scores) {
+            let html = "<div class='space-y-3'>";
+            
+            // Section 1: E vs I
+            html += "<p><strong>1. Dinamika Energi Kerja: </strong>";
+            if (code[0] === 'E') {
+                html += `Anda adalah seorang <strong>Extravert (${scores.ei_percent}%)</strong>. Anda memperoleh energi utama melalui interaksi kelompok, rapat kolaboratif, dan aktivitas dinamis bersama rekan kerja.`;
+            } else if (code[0] === 'I') {
+                html += `Anda adalah seorang <strong>Introvert (${100 - scores.ei_percent}%)</strong>. Anda bekerja sangat maksimal di lingkungan mandiri yang tenang untuk fokus mendalam, menyaring gagasan terlebih dahulu sebelum membagikannya.`;
+            } else {
+                html += `Anda adalah seorang <strong>Ambivert Seimbang (${scores.ei_percent}%)</strong>. Anda sangat fleksibel; Anda dapat memimpin rapat dinamis namun juga menikmati jam kerja mandiri yang hening tanpa merasa kelelahan.`;
+            }
+            html += "</p>";
+
+            // Section 2: S vs N
+            html += "<p><strong>2. Pemrosesan Informasi: </strong>";
+            if (code[1] === 'S') {
+                html += `Anda adalah tipe <strong>Sensing (${scores.sn_percent}%)</strong>. Anda memproses dunia dengan data nyata, fakta historis, dan detail taktis. Anda lebih percaya pada instruksi praktis dibanding teori spekulatif.`;
+            } else if (code[1] === 'N') {
+                html += `Anda adalah tipe <strong>Intuition (${100 - scores.sn_percent}%)</strong>. Anda melihat dunia dengan pola besar, visi jangka panjang, dan hubungan antar-ide. Anda menyukai inovasi, perancangan rencana ke depan, dan gagasan strategis baru.`;
+            } else {
+                html += `Anda memiliki <strong>Akurasi S/N Seimbang (${scores.sn_percent}%)</strong>. Anda adalah jembatan emas bagi tim; mampu membaca fakta mikro di lapangan (S) sekaligus menafsirkannya ke dalam rencana besar yang visioner (N).`;
+            }
+            html += "</p>";
+
+            // Section 3: T vs F (Important and specific context)
+            html += "<p><strong>3. Kriteria Pengambilan Keputusan: </strong>";
+            if (code[2] === 'T') {
+                html += `Anda didominasi dimensi <strong>Thinking (${scores.tf_percent}%)</strong>. Anda mengutamakan analisis logis, kebenaran objektif, efisiensi kerja, dan aturan profesional tanpa bias emosional demi keputusan yang seimbang.`;
+            } else if (code[2] === 'F') {
+                html += `Anda didominasi dimensi <strong>Feeling (${100 - scores.tf_percent}%)</strong>. Anda mengutamakan nilai kemanusiaan, empati, dampak keputusan terhadap moral tim, dan harmoni interpersonal sebelum melangkah.`;
+            } else {
+                html += `Anda berada di spektrum <strong>Logical Empathetic (T/F Seimbang: ${scores.tf_percent}%)</strong>. Ini adalah aset luar biasa dalam kepemimpinan. Anda dapat bertindak secara profesional dan tegas dengan analisis data (T), tetapi mampu menyampaikannya secara personal dengan empati kemanusiaan yang tinggi (F) agar tidak melukai moral tim.`;
+            }
+            html += "</p>";
+
+            // Section 4: J vs P
+            html += "<p><strong>4. Gaya Eksekusi Tugas: </strong>";
+            if (code[3] === 'J') {
+                html += `Anda berkarakter <strong>Judging (${scores.jp_percent}%)</strong>. Anda menyukai jadwal kerja yang ketat, to-do list terperinci, struktur kepastian, dan menyelesaikan proyek jauh sebelum tenggat waktu.`;
+            } else if (code[3] === 'P') {
+                html += `Anda berkarakter <strong>Perceiving (${100 - scores.jp_percent}%)</strong>. Anda lebih menyukai fleksibilitas, kenyamanan improvisasi, dan cepat menyesuaikan diri pada perubahan kondisi bisnis yang fluktuatif di menit terakhir.`;
+            } else {
+                html += `Gaya eksekusi Anda adalah <strong>Situational Organizer (J/P Seimbang: ${scores.jp_percent}%)</strong>. Anda menyukai perencanaan tertulis yang terstruktur (J), namun tidak panik dan siap mengubah strategi di tengah jalan dengan fleksibilitas tinggi (P) jika situasi pasar menuntut perubahan.`;
+            }
+            html += "</p>";
+
+            html += "</div>";
+            return html;
+        }
+
+        // Render Dashboard Data Grid from Cloud Store
+        function renderDashboardTable() {
+            const tableBody = document.getElementById('mbti-table-body');
+            const totalBadge = document.getElementById('summary-total-respondents');
+            const balancedBadge = document.getElementById('summary-balanced-types');
+            
+            const submissions = window.getCloudSubmissions ? window.getCloudSubmissions() : [];
+            
+            totalBadge.textContent = submissions.length;
+            
+            // Calculate balanced cases
+            const balancedCount = submissions.filter(item => item.mbtiCode.includes('X')).length;
+            balancedBadge.textContent = balancedCount;
+
+            if (submissions.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="px-6 py-12 text-center text-slate-400">
+                            <div class="flex flex-col items-center justify-center space-y-2">
+                                <i class="fa-solid fa-folder-open text-3xl"></i>
+                                <span>Belum ada data di Cloud Server. Silakan ambil tes di tab sebelah atau gunakan "Generator Data Simulasi" untuk contoh.</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tableBody.innerHTML = submissions.map(item => {
+                const code = item.mbtiCode;
+                const badgeClass = code.includes('X') 
+                    ? "bg-amber-50 text-amber-700 border border-amber-200" 
+                    : "bg-indigo-50 text-indigo-700 border border-indigo-100";
+                
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-4 font-semibold text-slate-900">${item.name}</td>
+                        <td class="px-6 py-4 text-xs font-medium text-slate-500">${item.department}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2.5 py-1 text-xs font-extrabold rounded-lg ${badgeClass}">
+                                ${code}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-xs font-semibold text-slate-700">${item.scores.ei_percent}% / ${100 - item.scores.ei_percent}%</td>
+                        <td class="px-6 py-4 text-xs font-semibold text-slate-700">${item.scores.sn_percent}% / ${100 - item.scores.sn_percent}%</td>
+                        <td class="px-6 py-4 text-xs font-semibold text-slate-700">${item.scores.tf_percent}% / ${100 - item.scores.tf_percent}%</td>
+                        <td class="px-6 py-4 text-xs font-semibold text-slate-700">${item.scores.jp_percent}% / ${100 - item.scores.jp_percent}%</td>
+                        <td class="px-6 py-4 text-xs text-slate-400">${item.dateString || "Hari ini"}</td>
+                        <td class="px-6 py-4 text-right">
+                            <button onclick="deleteSubmission('${item.id}')" class="text-slate-400 hover:text-rose-500 p-1 rounded-lg hover:bg-rose-50 transition-colors" title="Hapus Baris">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Delete Row Trigger
+        function deleteSubmission(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus data asesmen karyawan ini?") && window.deleteSubmissionFromCloud) {
+                window.deleteSubmissionFromCloud(id);
+            }
+        }
+
+        // Generate Mock data for demonstration purposes
+        function generateMockData() {
+            const departments = ["Human Resources", "Information Technology", "Sales & Marketing", "Finance & Accounting", "Operations", "Product & Design"];
+            const names = [
+                "Agus Prasetyo", "Dewi Sartika", "Rian Hidayat", "Siti Aminah", "Faisal Haris", 
+                "Lestari Putri", "Andika Wijaya", "Kartika Sari", "Bambang Pamungkas", "Novi Anggraini"
+            ];
+            // Diverse codes (some with balanced T/F or J/P)
+            const mbtiCodes = ["ISTJ", "IS[T/F]J", "INFJ", "INTJ", "ESFP", "EN[T/F]P", "ESTJ", "IS[T/F]P", "ENTJ", "ENFP"];
+            
+            names.forEach((name, idx) => {
+                const ei = 30 + Math.floor(Math.random() * 45); // EI %
+                const sn = 30 + Math.floor(Math.random() * 45); // SN %
+                const tf = idx % 3 === 0 ? 50 : (25 + Math.floor(Math.random() * 50)); // Generate exact balanced 50% for some
+                const jp = idx % 4 === 0 ? 50 : (20 + Math.floor(Math.random() * 60)); // Some J/P balance
+                
+                const getLetter = (val, left, right) => {
+                    if (val > 53) return left;
+                    if (val < 47) return right;
+                    return "X";
+                };
+
+                const finalCode = `${getLetter(ei, 'E', 'I')}${getLetter(sn, 'S', 'N')}${getLetter(tf, 'T', 'F')}${getLetter(jp, 'J', 'P')}`;
+
+                const mockSubmission = {
+                    name: name,
+                    department: departments[Math.floor(Math.random() * departments.length)],
+                    mbtiCode: finalCode,
+                    scores: {
+                        ei_percent: ei,
+                        sn_percent: sn,
+                        tf_percent: tf,
+                        jp_percent: jp
+                    },
+                    dateString: new Date(Date.now() - idx * 24 * 3600 * 1000).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })
+                };
+
+                if (window.saveSubmissionToCloud) {
+                    window.saveSubmissionToCloud(mockSubmission);
+                }
+            });
+
+            showToast("Berhasil menghasilkan 10 data simulasi!", "fa-solid fa-wand-magic-sparkles text-indigo-400");
+        }
+
+        // Export data directly to clean MS Excel Document using SheetJS
+        function exportToExcel() {
+            const submissions = window.getCloudSubmissions ? window.getCloudSubmissions() : [];
+            
+            if (submissions.length === 0) {
+                showToast("Tidak ada data untuk diekspor ke Excel.", "fa-solid fa-triangle-exclamation text-rose-500");
+                return;
+            }
+
+            // Create flat tabular structure for Excel
+            const excelRows = submissions.map((item, idx) => {
+                const code = item.mbtiCode;
+                const s = item.scores;
+                
+                // Explanations of balance handling
+                const tfLabel = code[2] === 'X' ? "Logical Empathetic (Seimbang)" : (code[2] === 'T' ? "Thinking (Analitis)" : "Feeling (Empatis)");
+                const jpLabel = code[3] === 'X' ? "Situational Organizer (Seimbang)" : (code[3] === 'J' ? "Judging (Sistematis)" : "Perceiving (Spontan)");
+
+                return {
+                    "No": idx + 1,
+                    "Nama Karyawan": item.name,
+                    "Divisi / Departemen": item.department,
+                    "Hasil Kode MBTI": code,
+                    "Label Karakter": getMbtiLabel(code),
+                    "Persentase E (Extravert)": s.ei_percent + "%",
+                    "Persentase I (Introvert)": (100 - s.ei_percent) + "%",
+                    "Persentase S (Sensing)": s.sn_percent + "%",
+                    "Persentase N (Intuition)": (100 - s.sn_percent) + "%",
+                    "Persentase T (Thinking)": s.tf_percent + "%",
+                    "Persentase F (Feeling)": (100 - s.tf_percent) + "%",
+                    "Persentase J (Judging)": s.jp_percent + "%",
+                    "Persentase P (Perceiving)": (100 - s.jp_percent) + "%",
+                    "Keterangan Logika/Empati": tfLabel,
+                    "Keterangan Perencanaan": jpLabel,
+                    "Tanggal Pengisian": item.dateString || "Hari ini"
+                };
+            });
+
+            // SheetJS operations
+            const worksheet = XLSX.utils.json_to_sheet(excelRows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Data MBTI Karyawan");
+
+            // Format columns spacing width
+            const columnWidths = [
+                { wch: 5 },   // No
+                { wch: 20 },  // Nama
+                { wch: 22 },  // Departemen
+                { wch: 15 },  // Kode
+                { wch: 45 },  // Label
+                { wch: 22 },  // E
+                { wch: 22 },  // I
+                { wch: 22 },  // S
+                { wch: 22 },  // N
+                { wch: 22 },  // T
+                { wch: 22 },  // F
+                { wch: 22 },  // J
+                { wch: 22 },  // P
+                { wch: 30 },  // Keterangan T/F
+                { wch: 30 },  // Keterangan J/P
+                { wch: 18 }   // Tanggal
+            ];
+            worksheet['!cols'] = columnWidths;
+
+            // Save document file
+            XLSX.writeFile(workbook, `Laporan_Analisis_MBTI_${new Date().toISOString().slice(0,10)}.xlsx`);
+            showToast("File Excel berhasil diunduh!", "fa-solid fa-file-circle-check text-emerald-400");
+        }
+
+        // Initialize state on first page load
+        window.onload = function() {
+            switchTab('panduan');
+            // Table loading screen if firestore takes time to query
+            setTimeout(() => {
+                if (window.getCloudSubmissions && window.getCloudSubmissions().length === 0) {
+                    renderDashboardTable();
+                }
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
